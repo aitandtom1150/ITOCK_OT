@@ -2,31 +2,37 @@
   {
     "name": "login",
     "path": "/login",
-    "component": "/Users/ait0102/Downloads/INET_OT/Frontend/pages/login.vue",
+    "component": "/Users/ait0102/Documents/gucode/INET_OT_TOCK/Frontend/pages/login.vue",
     "chunkName": "pages/login"
   },
   {
     "name": "manageposition",
     "path": "/manageposition",
-    "component": "/Users/ait0102/Downloads/INET_OT/Frontend/pages/manageposition/index.vue",
+    "component": "/Users/ait0102/Documents/gucode/INET_OT_TOCK/Frontend/pages/manageposition/index.vue",
     "chunkName": "pages/manageposition/index"
   },
   {
     "name": "overtime",
     "path": "/overtime",
-    "component": "/Users/ait0102/Downloads/INET_OT/Frontend/pages/overtime/index.vue",
+    "component": "/Users/ait0102/Documents/gucode/INET_OT_TOCK/Frontend/pages/overtime/index.vue",
     "chunkName": "pages/overtime/index"
+  },
+  {
+    "name": "overtimeapprove",
+    "path": "/overtimeapprove",
+    "component": "/Users/ait0102/Documents/gucode/INET_OT_TOCK/Frontend/pages/overtimeapprove/index.vue",
+    "chunkName": "pages/overtimeapprove/index"
   },
   {
     "name": "overtimerequest",
     "path": "/overtimerequest",
-    "component": "/Users/ait0102/Downloads/INET_OT/Frontend/pages/overtimerequest/index.vue",
+    "component": "/Users/ait0102/Documents/gucode/INET_OT_TOCK/Frontend/pages/overtimerequest/index.vue",
     "chunkName": "pages/overtimerequest/index"
   },
   {
     "name": "timeattendance",
     "path": "/timeattendance",
-    "component": "/Users/ait0102/Downloads/INET_OT/Frontend/pages/timeattendance/index.vue",
+    "component": "/Users/ait0102/Documents/gucode/INET_OT_TOCK/Frontend/pages/timeattendance/index.vue",
     "chunkName": "pages/timeattendance/index"
   }
 ]

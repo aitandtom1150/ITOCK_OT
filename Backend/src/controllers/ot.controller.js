@@ -5,6 +5,7 @@ import OtConfigModel from "../models/otConfig.model.js";
 import HolidayModel from "../models/holiday.model.js";
 import { catchAsync } from "../utils/catchAsync.js"; // Import ตัวที่สร้างใหม่
 import { sendResponse } from "../utils/response.js"; //
+import ApprovalModel from "../models/approval.model.js";
 
 // --- Helper Functions (Private) ---
 const calculateHours = (start, end) => {
@@ -93,6 +94,13 @@ export const createOt = catchAsync(async (req, res) => {
   if (details.length > 0) {
     await OtDetailModel.createMany(createdOtResult.id, details);
   }
+
+  // 🔥 INSERT APPROVAL FLOW (ยกเลิก - ไปทำตอนกดอนุมัติแทน)
+  // const approvers = [
+  //   { level: 1, approve_emp: body.leader_emp_id },
+  //   { level: 2, approve_emp: "hr001" },
+  // ];
+  // await ApprovalModel.createFlow(requestPkId, approvers);
 
   sendResponse(
     res,

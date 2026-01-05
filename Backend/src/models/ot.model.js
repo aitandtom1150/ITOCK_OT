@@ -27,7 +27,7 @@ const _calculateNetHours = (duration, config) => {
   ) {
     net -= parseInt(config.break_minutes) / 60.0;
   }
-  
+
   // ✅ จุดสำคัญ: ใช้ toFixed(2) เพื่อเก็บทศนิยม 2 ตำแหน่ง (เช่น 0.50)
   // parseFloat จะแปลงกลับเป็น number (เช่น 0.5) ไม่มีการปัดเป็นจำนวนเต็ม
   return Math.max(0, parseFloat(net.toFixed(2)));
@@ -122,7 +122,7 @@ const OtModel = {
 
       // ✅ คำนวณเป็นทศนิยมจริง (นาที / 60) เช่น 30/60 = 0.5
       const segmentDuration = nextCursor.diff(currentCursor, "minute") / 60.0;
-      
+
       if (segmentDuration > 0) {
         const matchedConfig = allConfigs.find(
           (cfg) =>
@@ -204,8 +204,17 @@ const OtModel = {
 
   async requestOt() {
     const sql = `
-      SELECT ot_id AS id, request_id, doc_no, description, start_time, end_time, total, req_status AS sts
-      FROM view_emp_ot 
+      SELECT 
+        v.ot_id AS id, 
+        v.request_id, 
+        v.doc_no, 
+        v.description, 
+        v.start_time, 
+        v.end_time, 
+        v.total, 
+        v.req_status AS sts,
+        (SELECT GROUP_CONCAT(level) FROM approval a WHERE a.request_id = v.request_id AND a.approval_status = 'APPROVE') as approved_levels
+      FROM view_emp_ot v
       WHERE req_status != '${OT_STATUS.DRAFT}'
       ORDER BY ot_id ASC
     `;
@@ -217,6 +226,12 @@ const OtModel = {
     const sql =
       "SELECT * FROM request WHERE created_by = ? AND sts = '${OT_STATUS.SUBMIT}' ORDER BY created_at DESC LIMIT 1";
     const [rows] = await db.query(sql, [empId]);
+    return rows[0];
+  },
+
+  async getRequestById(id) {
+    const sql = "SELECT * FROM request WHERE id = ?";
+    const [rows] = await db.query(sql, [id]);
     return rows[0];
   },
 

@@ -12,9 +12,10 @@ import { setContext, getLocation, getRouteData, normalizeError } from './utils'
 
 /* Plugins */
 
-import nuxt_plugin_plugin_78705063 from 'nuxt_plugin_plugin_78705063' // Source: ./components/plugin.js (mode: 'all')
-import nuxt_plugin_plugin_2740866b from 'nuxt_plugin_plugin_2740866b' // Source: ./vuetify/plugin.js (mode: 'all')
+import nuxt_plugin_plugin_1be9aff4 from 'nuxt_plugin_plugin_1be9aff4' // Source: ./components/plugin.js (mode: 'all')
+import nuxt_plugin_plugin_725e89a8 from 'nuxt_plugin_plugin_725e89a8' // Source: ./vuetify/plugin.js (mode: 'all')
 import nuxt_plugin_veevalidate_1a0c1998 from 'nuxt_plugin_veevalidate_1a0c1998' // Source: ../plugins/vee-validate.js (mode: 'all')
+import nuxt_plugin_formatterdatetime_6a9cb663 from 'nuxt_plugin_formatterdatetime_6a9cb663' // Source: ../plugins/formatter-datetime.js (mode: 'all')
 
 // Component: <ClientOnly>
 Vue.component(ClientOnly.name, ClientOnly)
@@ -182,16 +183,20 @@ async function createApp(ssrContext, config = {}) {
   }
   // Plugin execution
 
-  if (typeof nuxt_plugin_plugin_78705063 === 'function') {
-    await nuxt_plugin_plugin_78705063(app.context, inject)
+  if (typeof nuxt_plugin_plugin_1be9aff4 === 'function') {
+    await nuxt_plugin_plugin_1be9aff4(app.context, inject)
   }
 
-  if (typeof nuxt_plugin_plugin_2740866b === 'function') {
-    await nuxt_plugin_plugin_2740866b(app.context, inject)
+  if (typeof nuxt_plugin_plugin_725e89a8 === 'function') {
+    await nuxt_plugin_plugin_725e89a8(app.context, inject)
   }
 
   if (typeof nuxt_plugin_veevalidate_1a0c1998 === 'function') {
     await nuxt_plugin_veevalidate_1a0c1998(app.context, inject)
+  }
+
+  if (typeof nuxt_plugin_formatterdatetime_6a9cb663 === 'function') {
+    await nuxt_plugin_formatterdatetime_6a9cb663(app.context, inject)
   }
 
   // Lock enablePreview in context

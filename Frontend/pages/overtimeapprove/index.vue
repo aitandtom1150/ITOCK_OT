@@ -24,7 +24,7 @@
       <!-- ✅ WHITE BACKGROUND AREA (Table + Pagination) -->
       <v-container fluid class="white-area mt-4 pa-4 rounded-xl">
         <EmployeeTable :key="tableKey" :items="paginatedEmployees" :total-items="filteredEmployees.length"
-          :loading="loading" :is-selectable="isPendingMode" :show-approve="statusFilter === 'pending_hr'"
+          :loading="loading" :is-selectable="isPendingMode" :show-approve="['pending_head', 'pending_hr'].includes(statusFilter)"
           v-model="selectedRequests" @approve="openAction('approve')" @reject="openAction('reject')"
           @view="openTracking" />
 
@@ -129,15 +129,40 @@ export default {
         cancelled: [6],
       }
 
-      const matchStatus = (s) => {
+      const matchStatus = (r) => {
         if (mode === 'all') return true
+        const s = Number(r.status)
+
+        // Pending Head: Status is 1 or 1(with HR approved) AND Head hasn't approved
+        // wait, if Head approves, status becomes 2. So if status is 2, Head HAS approved.
+        // if status is 1, Head MIGHT NOT have approved.
+        // So: (Status == 1) OR (Status == 1 && HR Approved) -> Basically Status 1
+        // BUT we must filter out if Head ALREADY approved?
+        // Actually, if Head approves, status becomes 2. So status 1 implies Head hasn't approved yet (or both haven't).
+        if (mode === 'pending_head') return s === 1
+
+        // Pending HR: Need to show if HR hasn't approved yet.
+        // Cases:
+        // 1. Head approved (Status 2) -> Show
+        // 2. Head NOT approved (Status 1) -> Show? Yes, parallel.
+        // Condition: !r.approvedHr AND (Status 1 or 2)
+        if (mode === 'pending_hr') {
+             return (s === 1 || s === 2) && !r.approvedHr
+        }
+        
+        const STATUS_MAP = {
+          approved: [3],
+          rejected_head: [4],
+          rejected_hr: [5],
+          cancelled: [6],
+        }
         const target = STATUS_MAP[mode] || []
-        return target.includes(Number(s))
+        return target.includes(s)
       }
 
       return (this.employees || [])
         .map(emp => {
-          const reqs = (emp.requests || []).filter(r => matchStatus(r.status))
+          const reqs = (emp.requests || []).filter(r => matchStatus(r))
           const hay = `${emp.empCode} ${emp.name} ${emp.position}`.toLowerCase()
           const passSearch = !q || hay.includes(q)
 
@@ -252,13 +277,26 @@ export default {
             // ถ้าสถานะไม่เปลี่ยน (เช่น กดผิด) ไม่ต้องยิง API
             if (nextStatus === currentStatus) return Promise.resolve()
 
-            console.log(`➡️ Update OT ID: ${item.otId} | Status: ${currentStatus} -> ${nextStatus}`)
+            console.log(`➡️ Update Request ID: ${item.requestId} | Status: ${currentStatus} -> ${nextStatus}`)
 
-            // ส่งข้อมูลไปอัปเดต
-            return api.put(`/api/ot/${item.otId}`, {
-              sts: nextStatus,
-              // ส่ง reason ไปด้วยเผื่อ Backend รองรับการบันทึกเหตุผล
-              description: reason ? `${item.detailTitle || ''} (หมายเหตุ: ${reason})` : undefined
+            // Determine Action By based on Current Filter Tab
+            // If I am in 'pending_head' -> I am Head
+            // If I am in 'pending_hr' -> I am HR
+            let actionBy = 'unknown';
+            if (this.statusFilter === 'pending_head') actionBy = 'head001';
+            else if (this.statusFilter === 'pending_hr') actionBy = 'hr001';
+            
+            // Fallback for safety if somehow in 'all' tab?
+            if (actionBy === 'unknown') {
+                 // Try to guess or default
+                 actionBy = currentStatus === 1 ? 'head001' : 'hr001';
+            }
+
+            // ส่งข้อมูลไปอัปเดต (New API)
+            return api.post(`/api/approval/${item.requestId}`, {
+              status: type, // 'approve' or 'reject'
+              action_by: actionBy,
+              reason: reason || undefined
             })
           })
         )
@@ -334,6 +372,9 @@ export default {
               status: statusId,
               empCode: emp.employee_code || "-",
               empName: emp.employee_name || "-",
+              // Parse Approved Levels
+              approvedHead: ot.approved_levels && ot.approved_levels.split(',').includes('1'),
+              approvedHr: ot.approved_levels && ot.approved_levels.split(',').includes('2'),
             }
           })
 

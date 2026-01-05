@@ -4,11 +4,12 @@ import { normalizeURL, decode } from 'ufo'
 import { interopDefault } from './utils'
 import scrollBehavior from './router.scrollBehavior.js'
 
-const _efb10bc8 = () => interopDefault(import('../pages/login.vue' /* webpackChunkName: "pages/login" */))
-const _5c66f12e = () => interopDefault(import('../pages/manageposition/index.vue' /* webpackChunkName: "pages/manageposition/index" */))
-const _4bc26141 = () => interopDefault(import('../pages/overtime/index.vue' /* webpackChunkName: "pages/overtime/index" */))
-const _e7f1bbf8 = () => interopDefault(import('../pages/overtimerequest/index.vue' /* webpackChunkName: "pages/overtimerequest/index" */))
-const _2769f1d4 = () => interopDefault(import('../pages/timeattendance/index.vue' /* webpackChunkName: "pages/timeattendance/index" */))
+const _60f1eb4e = () => interopDefault(import('../pages/login.vue' /* webpackChunkName: "pages/login" */))
+const _57b73f51 = () => interopDefault(import('../pages/manageposition/index.vue' /* webpackChunkName: "pages/manageposition/index" */))
+const _6464c5a4 = () => interopDefault(import('../pages/overtime/index.vue' /* webpackChunkName: "pages/overtime/index" */))
+const _0015537f = () => interopDefault(import('../pages/overtimeapprove/index.vue' /* webpackChunkName: "pages/overtimeapprove/index" */))
+const _0a7ecf7e = () => interopDefault(import('../pages/overtimerequest/index.vue' /* webpackChunkName: "pages/overtimerequest/index" */))
+const _30c9558e = () => interopDefault(import('../pages/timeattendance/index.vue' /* webpackChunkName: "pages/timeattendance/index" */))
 
 const emptyFn = () => {}
 
@@ -23,23 +24,27 @@ export const routerOptions = {
 
   routes: [{
     path: "/login",
-    component: _efb10bc8,
+    component: _60f1eb4e,
     name: "login"
   }, {
     path: "/manageposition",
-    component: _5c66f12e,
+    component: _57b73f51,
     name: "manageposition"
   }, {
     path: "/overtime",
-    component: _4bc26141,
+    component: _6464c5a4,
     name: "overtime"
   }, {
+    path: "/overtimeapprove",
+    component: _0015537f,
+    name: "overtimeapprove"
+  }, {
     path: "/overtimerequest",
-    component: _e7f1bbf8,
+    component: _0a7ecf7e,
     name: "overtimerequest"
   }, {
     path: "/timeattendance",
-    component: _2769f1d4,
+    component: _30c9558e,
     name: "timeattendance"
   }],
 
