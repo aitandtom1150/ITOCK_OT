@@ -27,14 +27,42 @@ const approvalService = {
     }
 
     // 2. Insert Log First
-    await approvalModel.addApprovalLog({
-      request_id: requestId,
-      level,
-      approve_emp: actionBy,
-      approval_status: status.toUpperCase(),
-      reason,
-      action_by: actionBy
-    });
+    // 2. Find Pending Approval for this Level & Update
+    const targetApproval = existingApprovals.find(a =>
+      a.level === level && a.approval_status === 'PENDING'
+    );
+
+    if (targetApproval) {
+      await approvalModel.updateStatus(targetApproval.id, {
+        approval_status: status.toUpperCase(),
+        reason,
+        action_by: actionBy
+      });
+    } else {
+      // Fallback: If no pending approval found (maybe already approved or data inconsistency),
+      // we could log a warning or throw. For now, we'll try to update ANY row for this level
+      // or just log it as a new entry if we really wanted to be safe, but the requirement 
+      // is to "update row".
+      // Let's try to find ANY row at this level.
+      const anyApprovalAtLevel = existingApprovals.find(a => a.level === level);
+      if (anyApprovalAtLevel) {
+        await approvalModel.updateStatus(anyApprovalAtLevel.id, {
+          approval_status: status.toUpperCase(),
+          reason,
+          action_by: actionBy
+        });
+      } else {
+        // Fallback: If no row exists (e.g. legacy data), create it
+        await approvalModel.addApprovalLog({
+          request_id: requestId,
+          level,
+          approve_emp: actionBy,
+          approval_status: status.toUpperCase(),
+          reason,
+          action_by: actionBy
+        });
+      }
+    }
 
     // 3. Calculate New Status (Parallel Logic)
 

@@ -47,9 +47,6 @@
   "PositionSecPositionLevel": {
     "description": "Auto imported from components/position/SecPositionLevel.vue"
   },
-  "TemplateAvatarUpload": {
-    "description": "Auto imported from components/template/AvatarUpload.vue"
-  },
   "OvertimerequestDialogCancelRequest": {
     "description": "Auto imported from components/overtimerequest/DialogCancelRequest.vue"
   },
@@ -59,6 +56,15 @@
   "OvertimerequestRequestTable": {
     "description": "Auto imported from components/overtimerequest/RequestTable.vue"
   },
+  "OvertimeOvertimeconditiontabs": {
+    "description": "Auto imported from components/overtime/overtimeconditiontabs.vue"
+  },
+  "OvertimeOvertimetypeform": {
+    "description": "Auto imported from components/overtime/overtimetypeform.vue"
+  },
+  "TemplateAvatarUpload": {
+    "description": "Auto imported from components/template/AvatarUpload.vue"
+  },
   "TimeattendanceDialogOvertimeConfirm": {
     "description": "Auto imported from components/timeattendance/DialogOvertimeConfirm.vue"
   },
@@ -67,11 +73,5 @@
   },
   "TimeattendanceDialogOvertimeSuccess": {
     "description": "Auto imported from components/timeattendance/DialogOvertimeSuccess.vue"
-  },
-  "OvertimeOvertimeconditiontabs": {
-    "description": "Auto imported from components/overtime/overtimeconditiontabs.vue"
-  },
-  "OvertimeOvertimetypeform": {
-    "description": "Auto imported from components/overtime/overtimetypeform.vue"
   }
 }

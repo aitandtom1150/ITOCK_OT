@@ -6,6 +6,7 @@ import HolidayModel from "../models/holiday.model.js";
 import { catchAsync } from "../utils/catchAsync.js"; // Import ตัวที่สร้างใหม่
 import { sendResponse } from "../utils/response.js"; //
 import ApprovalModel from "../models/approval.model.js";
+import OtService from "../services/ot.service.js"; // Import OtService
 
 // --- Helper Functions (Private) ---
 const calculateHours = (start, end) => {
@@ -47,66 +48,27 @@ export const createOt = catchAsync(async (req, res) => {
     };
   }
 
-  const typeId = body.type || 1;
-  const statusToSave = body.sts ?? 1;
-
-  // 1. Prepare Header Data
+  // Prepare DocNo before calling service (or service could do it)
+  // Let's keep DocNo generation here or move to service? 
+  // Service has it as 'doc_no' input.
   const lastDoc = await OtModel.getLastRequestDocNo();
   const docNo = OtModel.generateNextDocNo(lastDoc);
 
-  const requestPkId = await OtModel.createRequest({
-    doc_no: docNo,
-    title: body.description || "ขออนุมัติทำโอที",
-    type: typeId,
-    sts: statusToSave,
-    created_by: body.emp_id,
-  });
-
-  const baseOtData = {
+  const serviceData = {
     ...body,
-    request_id: requestPkId,
-    start_time: dayjs(body.start_time).format("YYYY-MM-DD HH:mm:ss"),
-    end_time: dayjs(body.end_time).format("YYYY-MM-DD HH:mm:ss"),
-    created_by: body.emp_id,
+    doc_no: docNo,
+    // Default sts to 1 if not provided, or Use body.sts
+    sts: body.sts ?? 1
   };
 
-  // Case A: Draft
-  if (statusToSave === 0) {
-    const rawTotal = calculateHours(body.start_time, body.end_time);
-    const createdOt = await OtModel.create({ ...baseOtData, total: rawTotal });
-    return sendResponse(res, 201, createdOt, "Draft Saved");
-  }
-
-  // Case B: Submit
-  // ✅ เรียกใช้ผ่าน Model โดยตรง
-  const holidayList = await HolidayModel.getHolidayDateList();
-  const allConfigs = await OtConfigModel.findAll();
-
-  const { total, details } = OtModel.calculateOtDetails(
-    body.start_time,
-    body.end_time,
-    typeId,
-    allConfigs,
-    holidayList
-  );
-
-  const createdOtResult = await OtModel.create({ ...baseOtData, total });
-  if (details.length > 0) {
-    await OtDetailModel.createMany(createdOtResult.id, details);
-  }
-
-  // 🔥 INSERT APPROVAL FLOW (ยกเลิก - ไปทำตอนกดอนุมัติแทน)
-  // const approvers = [
-  //   { level: 1, approve_emp: body.leader_emp_id },
-  //   { level: 2, approve_emp: "hr001" },
-  // ];
-  // await ApprovalModel.createFlow(requestPkId, approvers);
+  // ✅ Call Service
+  const result = await OtService.createOt(serviceData);
 
   sendResponse(
     res,
     201,
-    { ...createdOtResult, details },
-    "Created OT Successfully"
+    result,
+    "Created OT and Approval Flow Successfully"
   );
 });
 
@@ -114,63 +76,10 @@ export const updateOt = catchAsync(async (req, res) => {
   const { id } = req.params;
   const body = req.body;
 
-  const exists = await OtModel.findById(id);
-  if (!exists) throw { statusCode: 404, message: "OT id not found" };
+  // ✅ Call Service
+  const result = await OtService.updateOt(id, body);
 
-  const statusToSave = body.sts ?? exists.sts;
-  const startTime = body.start_time || exists.start_time;
-  const endTime = body.end_time || exists.end_time;
-  const isTimeChanged = body.start_time || body.end_time;
-
-  if (exists.request_id) {
-    await OtModel.updateRequestStatus(exists.request_id, statusToSave);
-  }
-
-  // Case A: Draft / No Time Change
-  if (statusToSave === 0 || !isTimeChanged) {
-    let rawTotal = isTimeChanged
-      ? calculateHours(startTime, endTime)
-      : exists.total;
-
-    const updated = await OtModel.update(id, {
-      ...exists,
-      start_time: dayjs(startTime).format("YYYY-MM-DD HH:mm:ss"),
-      end_time: dayjs(endTime).format("YYYY-MM-DD HH:mm:ss"),
-      description: body.description ?? exists.description,
-      total: rawTotal,
-    });
-
-    // Return early เพื่อลด nesting
-    const otData = await OtModel.findById(id);
-    return sendResponse(res, 200, otData);
-  }
-
-  // Case B: Recalculate Logic
-  // ✅ เรียกใช้ผ่าน Model โดยตรง
-  const holidayList = await HolidayModel.getHolidayDateList();
-  const allConfigs = await OtConfigModel.findAll();
-
-  const { total, details } = OtModel.calculateOtDetails(
-    startTime,
-    endTime,
-    body.type || exists.type || 1,
-    allConfigs,
-    holidayList
-  );
-
-  if (details.length > 0) await OtDetailModel.createMany(id, details);
-
-  await OtModel.update(id, {
-    ...exists,
-    start_time: dayjs(startTime).format("YYYY-MM-DD HH:mm:ss"),
-    end_time: dayjs(endTime).format("YYYY-MM-DD HH:mm:ss"),
-    description: body.description ?? exists.description,
-    total: total,
-  });
-
-  const otData = await OtModel.findById(id);
-  const detailsData = await OtDetailModel.findByOtId(id);
-  sendResponse(res, 200, { ot: otData, details: detailsData });
+  sendResponse(res, 200, result, "Updated OT Successfully");
 });
 
 export const submitOtRequest = catchAsync(async (req, res) => {
